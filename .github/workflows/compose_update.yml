@@ -11,6 +11,8 @@ jobs:
       - name: Checkout devops repo
         uses: actions/checkout@v6
       - name: Validate docker-compose.yml locally
+        env:
+          FRONTEND_BASE_URL: http://${{ secrets.SSH_HOST }}
         run: |
           cp .env.example .env
           docker compose --profile prod config > /dev/null
@@ -40,10 +42,13 @@ jobs:
           overwrite: true
       - name: Validate and apply on server
         uses: appleboy/ssh-action@v1
+        env:
+          FRONTEND_BASE_URL: http://${{ secrets.SSH_HOST }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
+          envs: FRONTEND_BASE_URL
           script: |
             set -e
             cd /opt/crossfitbuddy
@@ -66,10 +71,13 @@ jobs:
       - name: Rollback on failure
         if: failure()
         uses: appleboy/ssh-action@v1
+        env:
+          FRONTEND_BASE_URL: http://${{ secrets.SSH_HOST }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
+          envs: FRONTEND_BASE_URL
           script: |
             cd /opt/crossfitbuddy
             echo "Validation failed!! Roll back..."
