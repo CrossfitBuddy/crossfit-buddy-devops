@@ -43,6 +43,7 @@ services:
     profiles: ["prod"]
     image: ${BACKEND_IMAGE:-ghcr.io/crossfitbuddy/crossfit-buddy-backend}:${IMAGE_TAG:-latest}
     environment:
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:?FRONTEND_BASE_URL is required}
       SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
       SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
